@@ -795,7 +795,7 @@ function openTrackForm() {
         const o = await Store.track(id, ph).catch(() => null);
         if (!o) { $("#trErr", el).textContent = "We couldn't find an order with these details. Please check them or call the shop."; $("#trGo", el).disabled = false; return; }
         rememberOrder(o.id); closeSheet(); location.hash = "#order/" + encodeURIComponent(o.id); };
-      $("#trGo", el).onclick = go; $("#trId", el).onkeydown = e => e.key === "Enter" && go();
+      $("#trGo", el).onclick = go; $("#trId", el).onkeydown = e => { if (e.key === "Enter") go(); };
     });
 }
 function finishOrder(order) {
@@ -935,7 +935,7 @@ function shopGate() {
     if (!role) { $("#perr").textContent = "Wrong PIN"; return; }
     if (staff.page === "settings" && role !== "manager") { staff.page = "till"; history.replaceState(null, "", location.pathname + "#till"); }
     shop.known = null; staffRefresh(true); };
-  $("#pinGo").onclick = go; $("#pin").onkeydown = e => e.key === "Enter" && go(); $("#pin").focus();
+  $("#pinGo").onclick = go; $("#pin").onkeydown = e => { if (e.key === "Enter") go(); }; $("#pin").focus();
 }
 
 /* ---- Orders board ---- */
