@@ -8,7 +8,7 @@ binding = "ASSETS"
 
 [[kv_namespaces]]
 binding = "ORDERS"
-id = "PUT_YOUR_KV_NAMESPACE_ID_HERE"
+id = "436e72a59b2b4e8ea33e51c3b73a3bb8"
 
 [vars]
 CURRENCY = "gbp"
