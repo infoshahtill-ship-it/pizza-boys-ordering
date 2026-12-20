@@ -159,6 +159,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 .snav a.on{background:var(--y);color:#111}
 .snav .n{background:var(--bad);color:#fff;border-radius:9px;padding:1px 7px;font-size:12px}
 .b-src{background:#333;color:#ddd}
+.btn.lo{font-size:13px;padding:8px 11px;color:#ddd}
 .btn.ico{font-size:18px;padding:7px 12px;line-height:1}.btn.ico.muted{background:#3a1d1b}
 @media(max-width:700px){.shop-h{gap:8px}.shop-h h1{flex:1}.shop-h .snav{order:3;width:100%;justify-content:space-between}.shop-h .snav a{padding:8px 10px}.shop-h .tg{flex-wrap:nowrap}}
 .tabs{align-items:center}
@@ -900,9 +901,11 @@ function staffHeader() {
     <nav class="snav"><a href="#shop" class="${p === "shop" ? "on" : ""}">Orders<span class="n hidden" id="navNew"></span></a><a href="#till" class="${p === "till" ? "on" : ""}">Till</a><a href="#report" class="${p === "report" ? "on" : ""}">Report</a>${sessionStorage.getItem("pb_role") === "manager" ? `<a href="#settings" class="${p === "settings" ? "on" : ""}">Settings</a>` : ""}</nav>
     <div class="tg">
       <button class="btn ico ${shop.sound ? "" : "muted"}" id="tSound" title="${shop.sound ? "Sound on — tap to mute" : "Muted — tap to turn sound on"}" aria-label="${shop.sound ? "Mute new-order sound" : "Turn new-order sound on"}">${shop.sound ? "🔊" : "🔇"}</button>
+      <button class="btn lo" id="tLogout" title="Log out">${sessionStorage.getItem("pb_role") === "manager" ? "Manager" : "Staff"} · Log out</button>
     </div></div><div id="staffBody"></div>`;
 }
 function wireHeader() {
+  $("#tLogout").onclick = () => { if (!confirm("Log out of the till?")) return; logout(); };
   $("#tSound").onclick = () => { shop.sound = !shop.sound; localStorage.setItem("pb_sound", shop.sound ? "1" : "0"); if (shop.sound) { unlockAlerts(); beep(); }
     const b = $("#tSound"); b.classList.toggle("muted", !shop.sound); b.textContent = shop.sound ? "🔊" : "🔇";
     b.title = shop.sound ? "Sound on — tap to mute" : "Muted — tap to turn sound on"; toast(shop.sound ? "New-order sound on" : "New-order sound muted"); };
@@ -925,6 +928,12 @@ async function staffRefresh(full) {
   detectNew(staff.orders);
   if (staff.page === "shop") renderOrders(staff.orders);
   if (staff.page === "report") renderReport(staff.orders);
+}
+function logout() {
+  sessionStorage.removeItem("pb_shop_key"); sessionStorage.removeItem("pb_role");
+  clearInterval(shop.ring); document.title = shop.title; shop.known = null; setg.draft = null;
+  if (staff.page === "settings") { staff.page = "till"; history.replaceState(null, "", location.pathname + "#till"); }
+  shopGate(); toast("Logged out");
 }
 function shopGate() {
   $("#shop").innerHTML = `<div class="gate"><h2 style="margin-top:0">Shop login</h2><p style="color:#aaa">Enter the shop PIN to open orders and the till.</p>
@@ -1341,7 +1350,7 @@ async function renderSettings() {
     <section class="smain" id="smain"></section>
     <div class="sbar ${sec === "history" ? "hidden" : ""}" id="sbar"><span id="sdirty"></span><div style="display:flex;gap:10px"><button class="btn2" id="sdisc">Discard</button><button class="big dark" id="ssave" style="width:auto;padding:12px 18px">Review &amp; save</button></div></div></div>`;
   $(".sside", body).onclick = e => { const b = e.target.closest("[data-sec]");
-    if (e.target.closest("[data-logout]")) { sessionStorage.removeItem("pb_shop_key"); sessionStorage.removeItem("pb_role"); return shopGate(); }
+    if (e.target.closest("[data-logout]")) return logout();
     if (!b) return; const go = () => { setg.sec = b.dataset.sec; setg.draft = null; renderSettings(); };
     if (dirtyCount() && !confirm("You have unsaved changes. Leave without saving?")) return; go(); };
   if (sec === "history") return renderHistory();
