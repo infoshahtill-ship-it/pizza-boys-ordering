@@ -1,0 +1,20 @@
+name = "pizza-boys-ordering"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./"
+binding = "ASSETS"
+
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "PUT_YOUR_KV_NAMESPACE_ID_HERE"
+
+[vars]
+CURRENCY = "gbp"
+
+# Secrets: Cloudflare dashboard → this Worker → Settings → Variables and Secrets
+#   SHOP_KEY               – first manager PIN (change it later in Settings → Staff & PINs)
+#   STAFF_KEY              – first staff PIN (optional)
+#   STRIPE_SECRET_KEY      – sk_live_... / sk_test_...
+#   STRIPE_WEBHOOK_SECRET  – whsec_...
